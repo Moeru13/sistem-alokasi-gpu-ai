@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Alokasi Optimal - Alokasi GPU AI</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gaya.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Tombol Kembali Ke Page Sebelumnya -->
+        <div style="display: flex; justify-content: flex-start; margin-bottom: 1rem; width: 100%;">
+            <a href="{{ url_for('proses') }}" class="tombol tombol-sekunder" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">
+                <i class="fa-solid fa-chevron-left"></i> Kembali
+            </a>
+        </div>
+
+        <!-- Header -->
+        <header>
+            <div class="brand-title">Hasil Alokasi Optimal Final</div>
+            <div class="brand-subtitle">Matriks penugasan terbaik yang meminimalkan total waktu komputasi training model AI</div>
+        </header>
+
+        <!-- Summary Cards Grid -->
+        <div class="grid-ringkasan">
+            <!-- Card 1: Total Cost -->
+            <div class="kartu-ringkasan">
+                <div class="kartu-ringkasan-ikon success">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <div class="kartu-ringkasan-label">
+                        {% if jenis_optimasi == 'minimasi' %}
+                            Total Waktu Training Minimum
+                        {% else %}
+                            Total Efisiensi Maksimum
+                        {% endif %}
+                    </div>
+                    <div class="kartu-ringkasan-nilai">
+                        {% if hasil.total_biaya is float and hasil.total_biaya == hasil.total_biaya|int %}
+                            {{ hasil.total_biaya|int }}
+                        {% else %}
+                            {{ hasil.total_biaya }}
+                        {% endif %}
+                        <span style="font-size: 1.15rem; font-weight: 500; color: var(--text-secondary);">menit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Rata-rata Beban -->
+            <div class="kartu-ringkasan">
+                <div class="kartu-ringkasan-ikon primary">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <div class="kartu-ringkasan-label">Rata-rata Waktu / GPU</div>
+                    <div class="kartu-ringkasan-nilai">
+                        <!-- Hitung rata-rata -->
+                        {% set total = hasil.total_biaya %}
+                        {% set count = hasil.detail | length %}
+                        {% set avg = total / count %}
+                        {{ "%.1f" | format(avg) }}
+                        <span style="font-size: 1.15rem; font-weight: 500; color: var(--text-secondary);">menit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Status Optimasi -->
+            <div class="kartu-ringkasan">
+                <div class="kartu-ringkasan-ikon secondary">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <div class="kartu-ringkasan-label">Status Algoritma</div>
+                    <div class="kartu-ringkasan-nilai" style="color: var(--color-success); font-size: 1.5rem; font-weight: 800;">
+                        100% Optimal
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 1: Daftar Pasangan Optimal (Full Width, Split into 2 columns of tables) -->
+        <div class="kartu-kaca" style="margin-bottom: 2rem;">
+            <div class="kartu-kaca-header">
+                <div class="kartu-kaca-title">
+                    <i class="fa-solid fa-list-ol"></i> Daftar Pasangan Optimal
+                </div>
+            </div>
+            
+            {% set half = (hasil.detail | length + 1) // 2 %}
+            <div class="grid-dua-kolom">
+                
+                <!-- Kolom Kiri -->
+                <div>
+                    <table class="tabel-hasil">
+                        <thead>
+                            <tr>
+                                <th>Dataset Citra (Tugas)</th>
+                                <th>Unit GPU (Sumber Daya)</th>
+                                <th style="text-align: right;">Waktu Training</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detail in hasil.detail[:half] %}
+                                <tr>
+                                    <td style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">
+                                        <i class="fa-regular fa-image" style="color: var(--color-secondary); margin-right: 0.5rem;"></i>
+                                        {{ detail.tugas_nama }}
+                                    </td>
+                                    <td style="font-weight: 500; color: var(--text-secondary); font-size: 0.85rem;">
+                                        <i class="fa-solid fa-microchip" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+                                        {{ detail.gpu_nama }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; color: var(--color-success); font-size: 0.85rem;">
+                                        {% if detail.biaya is float and detail.biaya == detail.biaya|int %}
+                                            {{ detail.biaya|int }}
+                                        {% else %}
+                                            {{ detail.biaya }}
+                                        {% endif %}
+                                        <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">menit</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Kolom Kanan -->
+                <div>
+                    <table class="tabel-hasil">
+                        <thead>
+                            <tr>
+                                <th>Dataset Citra (Tugas)</th>
+                                <th>Unit GPU (Sumber Daya)</th>
+                                <th style="text-align: right;">Waktu Training</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detail in hasil.detail[half:] %}
+                                <tr>
+                                    <td style="font-weight: 600; color: var(--text-primary); font-size: 0.85rem;">
+                                        <i class="fa-regular fa-image" style="color: var(--color-secondary); margin-right: 0.5rem;"></i>
+                                        {{ detail.tugas_nama }}
+                                    </td>
+                                    <td style="font-weight: 500; color: var(--text-secondary); font-size: 0.85rem;">
+                                        <i class="fa-solid fa-microchip" style="color: var(--color-primary); margin-right: 0.5rem;"></i>
+                                        {{ detail.gpu_nama }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; color: var(--color-success); font-size: 0.85rem;">
+                                        {% if detail.biaya is float and detail.biaya == detail.biaya|int %}
+                                            {{ detail.biaya|int }}
+                                        {% else %}
+                                            {{ detail.biaya }}
+                                        {% endif %}
+                                        <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">menit</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Card 2: Visualisasi Beban Komputasi (Bar Chart - Full Width at Bottom) -->
+        <div class="kartu-kaca" style="margin-bottom: 2rem;">
+            <div class="kartu-kaca-header">
+                <div class="kartu-kaca-title">
+                    <i class="fa-solid fa-chart-bar"></i> Perbandingan Beban Waktu Training
+                </div>
+            </div>
+            
+            <!-- Cari nilai max untuk persentase bar -->
+            {% set max_val = namespace(value=1) %}
+            {% for detail in hasil.detail %}
+                {% if detail.biaya > max_val.value %}
+                    {% set max_val.value = detail.biaya %}
+                {% endif %}
+            {% endfor %}
+            
+            <div class="bar-chart-container">
+                {% for detail in hasil.detail %}
+                    {% set width_percent = (detail.biaya / max_val.value) * 100 %}
+                    <div class="bar-item">
+                        <!-- Label GPU -->
+                        <div class="bar-label" style="width: 250px;" title="{{ detail.gpu_nama }} &larr; {{ detail.tugas_nama }}">
+                            {{ detail.gpu_nama }}
+                        </div>
+                        <!-- Bar Wrapper -->
+                        <div class="bar-wrapper">
+                            <div class="bar-fill success" style="width: {{ width_percent }}%;"></div>
+                        </div>
+                        <!-- Nilai Waktu -->
+                        <div class="bar-value" style="width: 100px;">
+                            {% if detail.biaya is float and detail.biaya == detail.biaya|int %}
+                                {{ detail.biaya|int }}
+                            {% else %}
+                                {{ detail.biaya }}
+                            {% endif %}
+                            <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">menit</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-top: 1.5rem; font-style: italic;">
+                Keterangan: Panjang grafik bar merepresentasikan waktu training dataset pada GPU yang telah ditetapkan. 
+                Hungarian solver menjamin total akumulasi dari seluruh bar di atas adalah yang paling minimal.
+            </p>
+        </div>
+
+        <!-- Matriks Asli Highlight Alokasi -->
+        <div class="kartu-kaca">
+            <div class="kartu-kaca-header">
+                <div class="kartu-kaca-title">
+                    <i class="fa-solid fa-border-all"></i> Pemetaan Pada Matriks Biaya Asli
+                </div>
+            </div>
+            
+            <div class="kontainer-matriks">
+                <table class="tabel-matriks">
+                    <thead>
+                        <tr>
+                            <th class="label-indeks">Dataset \ GPU</th>
+                            {% for col_idx in range(nama_gpu | length) %}
+                                <th title="{{ nama_gpu[col_idx] }}">{{ nama_gpu[col_idx] }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in range(nama_tugas | length) %}
+                            <tr>
+                                <td class="label-indeks-baris" title="{{ nama_tugas[r] }}">
+                                    {{ nama_tugas[r] }}
+                                </td>
+                                {% for c in range(nama_gpu | length) %}
+                                    <!-- Periksa apakah koordinat ini dialokasikan -->
+                                    {% set ns = namespace(is_allocated=false) %}
+                                    {% for detail in hasil.detail %}
+                                        {% if detail.tugas_idx == r and detail.gpu_idx == c %}
+                                            {% set ns.is_allocated = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    <td class="{% if ns.is_allocated %}sel-alokasi{% endif %}">
+                                        {% set val = matriks_biaya[r][c] %}
+                                        {% if val is float and val == val|int %}
+                                            {{ val|int }}
+                                        {% else %}
+                                            {{ val }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.75rem; background: rgba(255, 255, 255, 0.02); padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); user-select: none;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; text-transform: none; font-size: 0.85rem; margin-bottom: 0; font-weight: 500;">
+                    <input type="checkbox" id="checkbox-sorotan" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--color-success);">
+                    <span>Tampilkan sorotan hijau alokasi optimal</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-bottom: 2rem;">
+            <a href="{{ url_for('proses') }}" class="tombol tombol-sekunder">
+                <i class="fa-solid fa-rotate-left"></i> Ulangi Visualisasi Langkah
+            </a>
+            
+            <a href="{{ url_for('reset') }}" class="tombol tombol-primer" style="padding: 0.85rem 2rem;">
+                Mulai Ulang Simulasi Baru <i class="fa-solid fa-arrows-rotate"></i>
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            Tugas Akhir Kelompok &copy; 2026 | Riset Operasi (SIS3532) | Dosen Pengampu: Rillya Arundaa, S.Kom, M.Kom
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/utama.js') }}"></script>
+</body>
+</html>

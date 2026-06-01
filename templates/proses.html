@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Langkah Hungarian - Alokasi GPU AI</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gaya.css') }}">
+    <style>
+        .langkah-slide {
+            display: none;
+            opacity: 0;
+        }
+        
+        /* Progress Bar Container */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            box-shadow: var(--glow-primary);
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Tombol Kembali Ke Page Sebelumnya -->
+        <div style="display: flex; justify-content: flex-start; margin-bottom: 1rem; width: 100%;">
+            <a href="{{ url_for('input_matriks') }}" class="tombol tombol-sekunder" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px;">
+                <i class="fa-solid fa-chevron-left"></i> Kembali
+            </a>
+        </div>
+
+        <!-- Header -->
+        <header>
+            <div class="brand-title">Langkah Penyelesaian Hungarian</div>
+            <div class="brand-subtitle">Simulasi kalkulasi alokasi beban kerja komputasi menggunakan matriks biaya</div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div id="proses-progress-bar" class="progress-bar"></div>
+        </div>
+
+        <!-- Loop untuk setiap langkah -->
+        {% for langkah in langkah_langkah %}
+            <div class="kartu-kaca langkah-slide" id="slide-langkah-{{ loop.index0 }}">
+                <!-- Header Kartu per Langkah -->
+                <div class="kartu-kaca-header">
+                    <div class="kartu-kaca-title">
+                        <i class="fa-solid fa-square-poll-vertical"></i> Langkah {{ langkah.langkah }}: {{ langkah.judul }}
+                    </div>
+                    <span style="background: rgba(157, 78, 221, 0.1); color: var(--color-secondary); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(157, 78, 221, 0.2);">
+                        {% if langkah.jenis == 'awal' %}
+                            Inisialisasi
+                        {% elif langkah.jenis == 'konversi_maksimasi' %}
+                            Ubah Optimasi
+                        {% elif langkah.jenis == 'reduksi' %}
+                            Reduksi Matriks
+                        {% elif langkah.jenis == 'garis' %}
+                            Covering Zeros
+                        {% elif langkah.jenis == 'pergeseran' %}
+                            Pembaruan Matriks
+                        {% elif langkah.jenis == 'final' %}
+                            Hasil Akhir
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Matriks pada langkah ini -->
+                <div class="kontainer-matriks">
+                    <table class="tabel-matriks">
+                        <thead>
+                            <tr>
+                                <th class="label-indeks">Dataset \ GPU</th>
+                                {% for col_idx in range(dimensi) %}
+                                    <th title="{{ nama_gpu[col_idx] }}">{{ nama_gpu[col_idx] }}</th>
+                                {% endfor %}
+                                {% if langkah.jenis == 'reduksi' and langkah.arah_reduksi == 'baris' %}
+                                    <th style="background: rgba(249, 115, 22, 0.1); color: var(--color-warning);">Nilai Min</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in range(dimensi) %}
+                                <tr>
+                                    <!-- Label Baris Kiri -->
+                                    <td class="label-indeks-baris" title="{{ nama_tugas[r] }}">
+                                        {{ nama_tugas[r] }}
+                                    </td>
+                                    
+                                    <!-- Sel Matriks -->
+                                    {% for c in range(dimensi) %}
+                                        {% set val = langkah.matriks[r][c] %}
+                                        {% set is_covered_row = langkah.jenis == 'garis' and r in langkah.garis_baris %}
+                                        {% set is_covered_col = langkah.jenis == 'garis' and c in langkah.garis_colom %}
+                                        
+                                        {% set is_final_allocation = langkah.jenis == 'final' and (r, c) in langkah.sel_terpilih %}
+                                        
+                                        <!-- Cek apakah sel bernilai 0 -->
+                                        {% set is_zero = val == 0 %}
+                                        
+                                        <!-- Cek apakah sel terpilih untuk nilai minimum baris/kolom pada langkah reduksi -->
+                                        <!-- Note: di sini kita tandai sel yang merupakan minimal baris sebelum pengurangan -->
+                                        
+                                        <td class="{% if is_covered_row %}covered-row{% endif %} 
+                                                   {% if is_covered_col %}covered-col{% endif %} 
+                                                   {% if is_final_allocation %}sel-alokasi{% endif %}
+                                                   {% if is_zero and not is_final_allocation %}sel-nol{% endif %}">
+                                            
+                                            <!-- Tampilkan nilai sel (bulatkan ke int jika float tanpa desimal) -->
+                                            {% if val is float and val == val|int %}
+                                                {{ val|int }}
+                                            {% else %}
+                                                {{ val }}
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+
+                                    <!-- Kolom Tambahan jika Reduksi Baris -->
+                                    {% if langkah.jenis == 'reduksi' and langkah.arah_reduksi == 'baris' %}
+                                        <td style="color: var(--color-warning); font-weight: 700; background: rgba(249, 115, 22, 0.05);">
+                                            -{{ langkah.nilai_pengurang[r] }}
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+
+                            <!-- Baris Tambahan jika Reduksi Kolom -->
+                            {% if langkah.jenis == 'reduksi' and langkah.arah_reduksi == 'kolom' %}
+                                <tr style="background: rgba(249, 115, 22, 0.05); font-weight: 700;">
+                                    <td class="label-indeks-baris" style="color: var(--color-warning);">Nilai Min Kolom</td>
+                                    {% for col_idx in range(dimensi) %}
+                                        <td style="color: var(--color-warning);">-{{ langkah.nilai_pengurang[col_idx] }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Penjelasan Detil Langkah -->
+                <div class="deskripsi-langkah-box">
+                    <h5 style="color: var(--text-primary); font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Penjelasan Proses:
+                    </h5>
+                    <p>{{ langkah.deskripsi | safe }}</p>
+                </div>
+                
+                <!-- Info Tambahan Garis jika jenisnya garis -->
+                {% if langkah.jenis == 'garis' %}
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem; font-size: 0.85rem; font-weight: 600;">
+                        <span style="color: var(--color-secondary); display: flex; align-items: center; gap: 0.35rem;">
+                            <span style="display:inline-block; width:12px; height:3px; background:var(--color-secondary); box-shadow:var(--glow-secondary);"></span> 
+                            Garis Baris: {{ langkah.garis_baris | length }}
+                        </span>
+                        <span style="color: var(--color-primary); display: flex; align-items: center; gap: 0.35rem;">
+                            <span style="display:inline-block; width:3px; height:12px; background:var(--color-primary); box-shadow:var(--glow-primary);"></span> 
+                            Garis Kolom: {{ langkah.garis_kolom | length }}
+                        </span>
+                        <span style="color: var(--text-primary); margin-left: auto;">
+                            Total Garis: {{ langkah.jumlah_garis }} / {{ dimensi }}
+                        </span>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <!-- Playback Panel -->
+        <div class="navigasi-langkah">
+            <div class="kontrol-pemutar">
+                <!-- Tombol Sebelumnya -->
+                <button id="btn-prev" class="tombol-lingkar" title="Kembali ke langkah sebelumnya">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                
+                <!-- Tombol Selanjutnya -->
+                <button id="btn-next" class="tombol-lingkar" data-url="{{ url_for('hasil') }}" title="Lanjut ke langkah berikutnya">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Teks Indikator Langkah -->
+            <div class="indikator-langkah" id="teks-langkah">
+                Langkah 1 dari 1
+            </div>
+
+            <!-- Tombol Lewati / Selesai -->
+            <div>
+                <a href="{{ url_for('hasil') }}" class="tombol tombol-sekunder" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">
+                    Lewati Visualisasi <i class="fa-solid fa-forward"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            Tugas Akhir Kelompok &copy; 2026 | Riset Operasi (SIS3532) | Dosen Pengampu: Rillya Arundaa, S.Kom, M.Kom
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/utama.js') }}"></script>
+</body>
+</html>

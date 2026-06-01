@@ -1,0 +1,731 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg-main: #0F172A;
+    --bg-card: rgba(30, 41, 59, 0.45);
+    --border-color: rgba(255, 255, 255, 0.06);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --color-primary: #06B6D4;
+    --color-secondary: #3B82F6;
+    --color-success: #10B981;
+    --color-warning: #F59E0B;
+    --color-danger: #ef4444;
+    
+    --glow-primary: 0 0 15px rgba(6, 182, 212, 0.35);
+    --glow-secondary: 0 0 15px rgba(59, 130, 246, 0.35);
+    --glow-success: 0 0 15px rgba(16, 185, 129, 0.35);
+    
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-main);
+    background-image: 
+        radial-gradient(at 10% 10%, rgba(30, 58, 138, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 10%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Container & Layout */
+.app-container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+    position: relative;
+}
+
+.brand-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 40px rgba(0, 242, 254, 0.15);
+}
+
+.brand-subtitle {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Glassmorphism Cards */
+.kartu-kaca {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    margin-bottom: 2rem;
+    transition: var(--transition-smooth);
+}
+
+.kartu-kaca:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+}
+
+.kartu-kaca-header {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.kartu-kaca-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.kartu-kaca-title i {
+    color: var(--color-primary);
+}
+
+/* Form Elements */
+.grup-input {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: var(--transition-smooth);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--glow-primary);
+    background: rgba(15, 23, 42, 0.9);
+}
+
+/* Slider Customization */
+.slider-dimensi {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    margin: 1.5rem 0;
+}
+
+.slider-dimensi::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    box-shadow: var(--glow-primary);
+    transition: var(--transition-smooth);
+}
+
+.slider-dimensi::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+/* Buttons */
+.tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+.tombol-primer {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: #020617;
+    border: none;
+}
+
+.tombol-primer:hover {
+    box-shadow: 0 0 20px rgba(0, 242, 254, 0.45);
+    transform: translateY(-2px);
+}
+
+.tombol-sekunder {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.tombol-sekunder:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.tombol-success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--color-success);
+}
+
+.tombol-success:hover {
+    background: rgba(16, 185, 129, 0.2);
+    box-shadow: var(--glow-success);
+}
+
+.tombol-batal {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: var(--color-danger);
+}
+
+.tombol-batal:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+.tombol:active {
+    transform: translateY(0);
+}
+
+/* Alert/Notifications */
+.alert {
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+.alert-warning {
+    background: rgba(249, 115, 22, 0.15);
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    color: #fdba74;
+}
+
+/* Matrix Table Styling */
+.kontainer-matriks {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: rgba(15, 23, 42, 0.4);
+}
+
+.tabel-matriks {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.tabel-matriks th,
+.tabel-matriks td {
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    position: relative;
+    min-width: 110px;
+    height: 52px;
+}
+
+.tabel-matriks th {
+    background: rgba(30, 41, 59, 0.6);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tabel-matriks th.label-indeks {
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--color-primary);
+    font-weight: 700;
+    left: 0;
+    z-index: 11;
+    min-width: 180px;
+    text-align: left;
+}
+
+.tabel-matriks td.label-indeks-baris {
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--text-primary);
+    font-weight: 600;
+    left: 0;
+    z-index: 9;
+    text-align: left;
+    position: sticky;
+    border-right: 2px solid var(--border-color);
+}
+
+/* Input Cell Styling */
+.input-sel {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0;
+    transition: var(--transition-smooth);
+}
+
+.input-sel:focus {
+    outline: none;
+    background: rgba(6, 182, 212, 0.1);
+    box-shadow: inset 0 0 8px rgba(6, 182, 212, 0.2);
+}
+
+/* Visualisasi Elemen Algoritma */
+
+/* 1. Baris/Kolom Minimum Highlight */
+td.min-terpilih {
+    background: rgba(249, 115, 22, 0.15) !important;
+    border: 2px solid var(--color-warning) !important;
+    font-weight: 700;
+}
+
+/* 2. Coretan Garis Penutup Nol */
+td.covered-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    background: rgba(59, 130, 246, 0.85);
+    box-shadow: var(--glow-secondary);
+    pointer-events: none;
+    z-index: 5;
+    animation: drawLineHorizontal 0.3s ease-out forwards;
+}
+
+td.covered-col::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3px;
+    background: rgba(6, 182, 212, 0.85);
+    box-shadow: var(--glow-primary);
+    pointer-events: none;
+    z-index: 5;
+    animation: drawLineVertical 0.3s ease-out forwards;
+}
+
+/* 3. Sel Terpilih (Hasil Alokasi Final) */
+.sel-alokasi {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border: 2.5px solid var(--color-success) !important;
+    box-shadow: var(--glow-success);
+    color: var(--color-success) !important;
+    font-weight: 800;
+    font-size: 1.1rem;
+    animation: pulseGlow 1.5s infinite alternate;
+}
+
+/* 4. Highlight Nol (Elemen Utama Hungarian) */
+td.sel-nol {
+    color: var(--color-primary);
+    text-shadow: 0 0 5px rgba(6, 182, 212, 0.5);
+    font-weight: 700;
+}
+
+/* Animations */
+@keyframes drawLineHorizontal {
+    from { width: 0; left: 50%; }
+    to { width: 100%; left: 0; }
+}
+
+@keyframes drawLineVertical {
+    from { height: 0; top: 50%; }
+    to { height: 100%; top: 0; }
+}
+
+@keyframes pulseGlow {
+    from { box-shadow: 0 0 8px rgba(16, 185, 129, 0.3); }
+    to { box-shadow: 0 0 20px rgba(16, 185, 129, 0.7); }
+}
+
+/* Wizard Progress / Playback Controls */
+.navigasi-langkah {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    background: rgba(15, 23, 42, 0.4);
+    padding: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.kontrol-pemutar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.tombol-lingkar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: var(--transition-smooth);
+}
+
+.tombol-lingkar:hover {
+    background: var(--color-primary);
+    color: #020617;
+    box-shadow: var(--glow-primary);
+    border-color: transparent;
+}
+
+.tombol-lingkar:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-muted);
+    box-shadow: none;
+}
+
+.indikator-langkah {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Deskripsi Langkah Box */
+.deskripsi-langkah-box {
+    margin-top: 1.5rem;
+    border-left: 4px solid var(--color-primary);
+    padding-left: 1.25rem;
+}
+
+.deskripsi-langkah-box p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* Dashboard Hasil */
+.grid-ringkasan {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.kartu-ringkasan {
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.kartu-ringkasan-ikon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.kartu-ringkasan-ikon.primary {
+    background: rgba(0, 242, 254, 0.1);
+    color: var(--color-primary);
+    box-shadow: inset 0 0 10px rgba(0, 242, 254, 0.1);
+}
+
+.kartu-ringkasan-ikon.success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--color-success);
+    box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.1);
+}
+
+.kartu-ringkasan-ikon.secondary {
+    background: rgba(157, 78, 221, 0.1);
+    color: var(--color-secondary);
+    box-shadow: inset 0 0 10px rgba(157, 78, 221, 0.1);
+}
+
+.kartu-ringkasan-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+}
+
+.kartu-ringkasan-nilai {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+/* Hasil Alokasi Table */
+.grid-dua-kolom {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+}
+
+@media (max-width: 768px) {
+    .grid-dua-kolom {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+.tabel-hasil {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.tabel-hasil th,
+.tabel-hasil td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tabel-hasil th {
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+}
+
+.tabel-hasil tr:last-child td {
+    border-bottom: none;
+}
+
+.tabel-hasil tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+/* Chart/Visual Bars for Load Comparison */
+.bar-chart-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.bar-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bar-label {
+    width: 180px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bar-wrapper {
+    flex: 1;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease-out;
+}
+
+.bar-fill.success {
+    background: linear-gradient(90deg, var(--color-success), #34d399);
+    box-shadow: var(--glow-success);
+}
+
+.bar-value {
+    width: 80px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: right;
+}
+
+/* Preset Cards (Home Page) */
+.grid-presets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.kartu-preset {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.kartu-preset:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.kartu-preset.aktif {
+    background: rgba(6, 182, 212, 0.05);
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 10px rgba(6, 182, 212, 0.05);
+}
+
+.kartu-preset-judul {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.kartu-preset-deskripsi {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: 3rem;
+}
+
+footer a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 1rem;
+    }
+    
+    header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .brand-title {
+        font-size: 1.85rem;
+    }
+    
+    .kartu-kaca {
+        padding: 1.25rem;
+    }
+    
+    .navigasi-langkah {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}

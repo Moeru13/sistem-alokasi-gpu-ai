@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Alokasi GPU AI - Metode Hungarian</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gaya.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="brand-title">Alokasi Beban Komputasi AI</div>
+            <div class="brand-subtitle">Optimasi Penugasan Dataset Citra ke GPU Unit Menggunakan Metode Hungarian (Kuhn-Munkres)</div>
+        </header>
+
+        <!-- Main Form Card -->
+        <div class="kartu-kaca">
+            <div class="kartu-kaca-header">
+                <div class="kartu-kaca-title">
+                    <i class="fa-solid fa-gears"></i> Konfigurasi Awal
+                </div>
+                <span style="background: rgba(0, 242, 254, 0.1); color: var(--color-primary); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: 1px solid rgba(0, 242, 254, 0.2);">
+                    Riset Operasi
+                </span>
+            </div>
+
+            <div id="error-container"></div>
+            <form id="form-konfigurasi" action="{{ url_for('index') }}" method="POST">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                    
+                    <!-- Sisi Kiri: Parameter Utama -->
+                    <div>
+                        <!-- Pilihan Jenis Optimasi -->
+                        <div class="grup-input">
+                            <label><i class="fa-solid fa-chart-line"></i> Jenis Optimasi Permasalahan</label>
+                            <select name="jenis_optimasi" style="cursor: pointer;">
+                                <option value="minimasi" selected>Minimasi (Meminimalkan Waktu Training - Default)</option>
+                                <option value="maksimasi">Maksimasi (Memaksimalkan Efisiensi/Performa)</option>
+                            </select>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.5rem;">
+                                Pilih minimasi untuk meminimalkan total waktu pengerjaan (menit).
+                            </span>
+                        </div>
+
+                        <!-- Ukuran Dimensi Matriks N x N -->
+                        <div class="grup-input">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <label><i class="fa-solid fa-table-cells"></i> Dimensi Matriks (N &times; N)</label>
+                                <span id="badge-dimensi" style="background: var(--color-primary); color: #020617; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 800; font-size: 0.85rem; box-shadow: var(--glow-primary);">8 &times; 8</span>
+                            </div>
+                            
+                            <input type="range" id="dimensi-slider" name="dimensi" min="8" max="20" value="8" class="slider-dimensi">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">
+                                <span>Minimal: 8 &times; 8</span>
+                                <span>Maksimal: 20 &times; 20</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kanan: Petunjuk Alur Penggunaan -->
+                    <div style="background: rgba(255, 255, 255, 0.02); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4 style="color: var(--text-primary); font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fa-solid fa-compass" style="color: var(--color-primary)"></i> Petunjuk Alur Penggunaan
+                            </h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+                                <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                                    <i class="fa-solid fa-circle-dot" style="color: var(--color-primary); margin-top: 5px; font-size: 0.8rem;"></i>
+                                    <div>
+                                        <strong>Konfigurasi Dimensi &amp; Nama:</strong> Tentukan ukuran matriks (8x8 - 20x20) dan jenis optimasi. Masukkan nama tugas (Dataset Citra) dan GPU unit di form bawah, atau klik <strong>Gunakan Template</strong> untuk memuat data secara instan.
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                                    <i class="fa-solid fa-circle-dot" style="color: var(--color-primary); margin-top: 5px; font-size: 0.8rem;"></i>
+                                    <div>
+                                        <strong>Isi Matriks Biaya:</strong> Pada halaman berikutnya, isi perkiraan waktu training (menit) untuk setiap sel. Anda juga bisa mengacak nilai atau memuat data preset logis dengan tombol yang disediakan.
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                                    <i class="fa-solid fa-circle-dot" style="color: var(--color-primary); margin-top: 5px; font-size: 0.8rem;"></i>
+                                    <div>
+                                        <strong>Visualisasi &amp; Hasil:</strong> Simak visualisasi interaktif per langkah transformasi Hungarian (reduksi baris/kolom, garis penutup nol) hingga didapatkan dashboard kesimpulan alokasi optimal.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Nama Dinamis Section -->
+                <div class="kartu-kaca" style="background: rgba(15, 23, 42, 0.3); padding: 1.5rem; border-radius: 12px; margin-top: 1rem; border-color: rgba(255, 255, 255, 0.05);">
+                    <div style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <span><i class="fa-solid fa-list-check" style="color: var(--color-secondary);"></i> Penamaan Dataset Citra (Tugas) &amp; Unit GPU</span>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" id="tombol-template-studi-kasus" class="tombol tombol-success" style="padding: 0.35rem 0.85rem; font-size: 0.8rem; border-radius: 6px;">
+                                <i class="fa-solid fa-file-invoice"></i> Gunakan Template Studi Kasus
+                            </button>
+                            <button type="button" id="tombol-bersihkan-form" class="tombol tombol-batal" style="padding: 0.35rem 0.85rem; font-size: 0.8rem; border-radius: 6px;">
+                                <i class="fa-solid fa-trash-can"></i> Bersihkan Form
+                            </button>
+                        </div>
+                    </div>
+                    <div id="kontainer-nama-inputs">
+                        <!-- Akan diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div style="text-align: right; margin-top: 2rem;">
+                    <button type="submit" class="tombol tombol-primer" style="font-size: 1rem; padding: 0.85rem 2rem;">
+                        Lanjut ke Input Matriks <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            Tugas Akhir Kelompok 2 | Riset Operasi | Dosen Pengampu: Rillya Arundaa, S.Kom, M.Kom
+        </footer>
+    </div>
+
+    <!-- Inject data defaults to window object for JavaScript access -->
+    <script>
+        window.datasetsDefault = {{ datasets | tojson }};
+        window.gpusDefault = {{ gpus | tojson }};
+        
+        // Update badge dimensi di atas slider secara manual di HTML ini agar responsif langsung
+        const slider = document.getElementById('dimensi-slider');
+        const badge = document.getElementById('badge-dimensi');
+        if (slider && badge) {
+            slider.addEventListener('input', function() {
+                badge.textContent = `${this.value} × ${this.value}`;
+            });
+            // sync awal
+            badge.textContent = `${slider.value} × ${slider.value}`;
+        }
+        
+
+    </script>
+    <script src="{{ url_for('static', filename='js/utama.js') }}"></script>
+</body>
+</html>
